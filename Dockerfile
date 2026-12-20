@@ -6,6 +6,9 @@ COPY . .
 RUN npm run build
 
 FROM nginx:alpine
+# Security fixes for the Alpine base (busybox, OpenSSL, ...) released since the
+# nginx image was built; a rebuild alone doesn't pick them up.
+RUN apk upgrade --no-cache
 COPY --from=builder /app/dist /usr/share/nginx/html
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 EXPOSE 80
